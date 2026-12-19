@@ -1,0 +1,9 @@
+{
+  "key.categories.notattackentity": "Not Attack Entity",
+  "key.category.notattackentity.main": "Not Attack Entity",
+  "key.notattackentity.toggle": "切换所看目标的保护",
+  "notattackentity.msg.entity": "%s：仅保护此个体。",
+  "notattackentity.msg.type": "%s：保护所有同类。",
+  "notattackentity.msg.none": "%s：已取消保护。",
+  "notattackentity.msg.blocked": "受保护！按 %s 解除。"
+}

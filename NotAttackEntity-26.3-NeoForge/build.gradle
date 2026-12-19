@@ -1,0 +1,64 @@
+plugins {
+    id 'java-library'
+    // 26.x NeoForge는 NeoGradle 대신 ModDevGradle (공식 MDK-26.3 기준)
+    id 'net.neoforged.moddev' version '2.0.150'
+}
+
+// 공통 모드 정보(이름·버전 등)는 ../mod.properties 한 곳에서 관리
+def modProps = new Properties()
+file('../mod.properties').withReader('UTF-8') { modProps.load(it) }
+modProps.each { k, v -> project.ext.set(k, v) }
+
+// jar 이름: notattackentity-1.0.0+26.3-neoforge.jar
+version = "${mod_version}+${minecraft_version}-${loader_name}"
+group = mod_group_id
+base.archivesName = mod_id
+
+// 공통 코드·번역은 ../core, ../common-mc-26 을 그대로 읽어 온다 (복사하지 않음)
+sourceSets.main {
+    java.srcDir '../core/src/main/java'
+    java.srcDir '../common-mc-26/src/main/java'   // 26.x 전용 공유 코드
+    resources.srcDir '../core/src/main/resources'
+}
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(25)
+
+neoForge {
+    version = project.neo_version
+    runs {
+        client {
+            client()
+        }
+        configureEach {
+            logLevel = org.slf4j.event.Level.INFO
+        }
+    }
+    mods {
+        "${mod_id}" {
+            sourceSet(sourceSets.main)
+        }
+    }
+}
+
+// neoforge.mods.toml을 mod.properties 값으로 채움 (MDK 방식)
+var generateModMetadata = tasks.register("generateModMetadata", ProcessResources) {
+    var replaceProperties = [
+            minecraft_version_range: minecraft_version_range,
+            mod_id                 : mod_id,
+            mod_name               : mod_name,
+            mod_license            : mod_license,
+            mod_version            : mod_version,
+            mod_authors            : mod_authors,
+            mod_description        : mod_description,
+    ]
+    inputs.properties replaceProperties
+    expand replaceProperties
+    from "src/main/templates"
+    into "build/generated/sources/modMetadata"
+}
+sourceSets.main.resources.srcDir generateModMetadata
+neoForge.ideSyncTask generateModMetadata
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}

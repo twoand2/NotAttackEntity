@@ -1,0 +1,59 @@
+plugins {
+    id 'java-library'
+    id 'net.neoforged.gradle.userdev' version '7.1.38'
+}
+
+// 공통 모드 정보(이름·버전 등)는 ../mod.properties 한 곳에서 관리
+def modProps = new Properties()
+file('../mod.properties').withReader('UTF-8') { modProps.load(it) }
+modProps.each { k, v -> project.ext.set(k, v) }
+
+// jar 이름: notattackentity-1.0.0+1.21.1-neoforge.jar
+version = "${mod_version}+${minecraft_version}-${loader_name}"
+group = mod_group_id
+base.archivesName = mod_id
+
+// 공통 코드·번역은 ../core, ../common-mc 를 그대로 읽어 온다 (복사하지 않음)
+sourceSets.main {
+    java.srcDir '../core/src/main/java'
+    java.srcDir '../common-mc/src/main/java'
+    java.srcDir '../common-mc/compat/v1193/java'   // 1.19.3 이상용 McCompat
+    resources.srcDir '../core/src/main/resources'
+}
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+
+runs {
+    configureEach {
+        systemProperty 'forge.logging.console.level', 'info'
+        workingDirectory project.layout.projectDirectory.dir('run').dir(name)
+        modSource project.sourceSets.main
+    }
+    client {}
+}
+
+dependencies {
+    implementation "net.neoforged:neoforge:${neo_version}"
+}
+
+tasks.withType(ProcessResources).configureEach {
+    var replaceProperties = [
+            minecraft_version_range: minecraft_version_range,
+            loader_version_range   : loader_version_range,
+            mod_id                 : mod_id,
+            mod_name               : mod_name,
+            mod_license            : mod_license,
+            mod_version            : mod_version,
+            mod_authors            : mod_authors,
+            mod_description        : mod_description,
+    ]
+    inputs.properties replaceProperties
+
+    filesMatching(['META-INF/neoforge.mods.toml']) {
+        expand replaceProperties
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}

@@ -1,0 +1,5 @@
+{
+  "guard_one": { "sounds": ["notattackentity:guard_one"] },
+  "guard_all": { "sounds": ["notattackentity:guard_all"] },
+  "guard_off": { "sounds": ["notattackentity:guard_off"] }
+}

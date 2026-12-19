@@ -1,0 +1,9 @@
+{
+  "key.categories.notattackentity": "Not Attack Entity",
+  "key.category.notattackentity.main": "Not Attack Entity",
+  "key.notattackentity.toggle": "Переключить защиту цели",
+  "notattackentity.msg.entity": "%s: защищён только этот.",
+  "notattackentity.msg.type": "%s: защищены все этого вида.",
+  "notattackentity.msg.none": "%s: защита снята.",
+  "notattackentity.msg.blocked": "Под защитой! Нажмите %s, чтобы снять."
+}

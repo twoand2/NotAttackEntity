@@ -1,0 +1,81 @@
+plugins {
+    id 'java'
+    id 'com.gtnewhorizons.retrofuturagradle' version '1.4.9'
+}
+
+// 공통 모드 정보(이름·버전 등)는 ../mod.properties 한 곳에서 관리
+def modProps = new Properties()
+file('../mod.properties').withReader('UTF-8') { modProps.load(it) }
+modProps.each { k, v -> project.ext.set(k, v) }
+
+// jar 이름: notattackentity-1.0.0+1.12.2-forge.jar
+version = "${mod_version}+${minecraft_version}-${loader_name}"
+group = mod_group_id
+base.archivesName = mod_id
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(8)
+        vendor = JvmVendorSpec.AZUL
+    }
+}
+
+minecraft {
+    mcVersion = '1.12.2'
+    mcpMappingChannel = 'stable'
+    mcpMappingVersion = '39'
+    username = 'Developer'
+    // 버전 문자열을 코드에 넣어 줌 (Tags.VERSION)
+    injectedTags.put('MOD_VERSION', mod_version)
+    injectedTags.put('MOD_NAME', mod_name)
+}
+tasks.injectTags.configure {
+    outputClassName.set("${mod_group_id}.Tags")
+}
+
+// 공통 코드(core)·소리는 그대로 읽어 온다. common-mc는 1.12.2와 이름이 달라 쓰지 않음.
+sourceSets.main {
+    java.srcDir '../core/src/main/java'
+    resources.srcDir '../core/src/main/resources'
+}
+
+// 1.12.2는 번역 파일이 .lang(키=값) 형식이라, core의 .json 번역을 빌드할 때 변환한다
+def langOut = layout.buildDirectory.dir('generated/lang')
+def convertLang = tasks.register('convertLang') {
+    def src = file('../core/src/main/resources/assets/notattackentity/lang')
+    inputs.dir src
+    outputs.dir langOut
+    doLast {
+        def outDir = langOut.get().dir('assets/notattackentity/lang').asFile
+        outDir.mkdirs()
+        src.eachFileMatch(~/.*\.json/) { f ->
+            def map = new groovy.json.JsonSlurper().parse(f, 'UTF-8')
+            new File(outDir, f.name.replace('.json', '.lang')).withWriter('UTF-8') { w ->
+                map.each { k, v -> w << "${k}=${v}\n" }
+            }
+        }
+    }
+}
+sourceSets.main.resources.srcDir(files(langOut).builtBy(convertLang))
+
+processResources {
+    dependsOn convertLang
+    exclude 'assets/notattackentity/lang/*.json'
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+
+    var replaceProperties = [
+            mod_id         : mod_id,
+            mod_name       : mod_name,
+            mod_version    : mod_version,
+            mod_authors    : mod_authors,
+            mod_description: mod_description,
+    ]
+    inputs.properties replaceProperties
+    filesMatching('mcmod.info') {
+        expand replaceProperties
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}

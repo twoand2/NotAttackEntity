@@ -1,0 +1,8 @@
+Not Attack Entity by two2
+Code: GNU General Public License v3.0 only (see LICENSE_notattackentity).
+
+Sounds are NOT under the GPL. They are edited clips from Pixabay
+(Pixabay Content License, https://pixabay.com/service/license-summary/):
+- guard_one.ogg: "Sword Block - The Ballad of Blades" by voicebosch (pixabay #257226)
+- guard_all.ogg: "Shield Guard" by freesound_community (pixabay #6963)
+- guard_off.ogg: "Shield Guard" by freesound_community (pixabay #6963), reversed

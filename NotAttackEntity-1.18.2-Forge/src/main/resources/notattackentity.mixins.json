@@ -1,0 +1,13 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.twotwo.notattackentity.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "refmap": "notattackentity.refmap.json",
+  "client": [
+    "KeyboardHandlerMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

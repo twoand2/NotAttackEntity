@@ -1,0 +1,11 @@
+pluginManagement {
+    repositories {
+        maven { url = 'https://maven.fabricmc.net/' }
+        gradlePluginPortal()
+    }
+}
+
+plugins {
+    // Java 17이 없으면 자동으로 받아 옴
+    id 'org.gradle.toolchains.foojay-resolver-convention' version '1.0.0'
+}

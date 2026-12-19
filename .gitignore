@@ -1,0 +1,20 @@
+# build / IDE / test worlds
+build/
+.gradle/
+bin/
+out/
+run/
+runs/
+logs/
+.idea/
+.vscode/
+*.iml
+
+# sounds are Pixabay clips (not GPL) – shipped only inside the released jars
+*.ogg
+
+# personal notes (not part of the source)
+이식기록.md
+테스트목록.md
+업로드기록.md
+CREDITS.md

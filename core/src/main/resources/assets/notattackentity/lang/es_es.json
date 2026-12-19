@@ -1,0 +1,9 @@
+{
+  "key.categories.notattackentity": "Not Attack Entity",
+  "key.category.notattackentity.main": "Not Attack Entity",
+  "key.notattackentity.toggle": "Alternar protección del objetivo",
+  "notattackentity.msg.entity": "%s: solo este está protegido.",
+  "notattackentity.msg.type": "%s: todos los de este tipo están protegidos.",
+  "notattackentity.msg.none": "%s: protección quitada.",
+  "notattackentity.msg.blocked": "¡Protegido! Pulsa %s para desbloquear."
+}

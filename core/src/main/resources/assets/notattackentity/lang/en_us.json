@@ -1,0 +1,14 @@
+{
+  "key.categories.notattackentity": "Not Attack Entity",
+  "key.category.notattackentity.main": "Not Attack Entity",
+  "key.notattackentity.toggle": "Toggle protection on target",
+  "notattackentity.msg.entity": "%s: this one is now protected.",
+  "notattackentity.msg.type": "%s: all of this kind are now protected.",
+  "notattackentity.msg.none": "%s: protection removed.",
+  "notattackentity.msg.blocked": "Protected! Press %s to unlock.",
+
+  "notattackentity.msg.entity.simple": "%s: This is safe.",
+  "notattackentity.msg.type.simple": "%s: This type all safe.",
+  "notattackentity.msg.none.simple": "%s: This not safe. You can attack.",
+  "notattackentity.msg.blocked.simple": "Not Attack! (Attack: %s key)"
+}

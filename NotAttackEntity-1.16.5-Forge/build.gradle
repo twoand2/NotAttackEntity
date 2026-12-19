@@ -1,0 +1,75 @@
+plugins {
+    id 'net.minecraftforge.gradle' version '[6.0,6.2)'
+    // 1.16.5 Forge는 실행 시 SRG 이름이라 Mixin 이름표(refmap)를 만들어 주는 플러그인이 필요
+    id 'org.spongepowered.mixin' version '0.7.+'
+}
+
+// 공통 모드 정보(이름·버전 등)는 ../mod.properties 한 곳에서 관리
+def modProps = new Properties()
+file('../mod.properties').withReader('UTF-8') { modProps.load(it) }
+modProps.each { k, v -> project.ext.set(k, v) }
+
+// jar 이름: notattackentity-1.0.0+1.16.5-forge.jar
+version = "${mod_version}+${minecraft_version}-${loader_name}"
+group = mod_group_id
+base.archivesName = mod_id
+
+// 공통 코드(core)·번역·소리는 그대로 읽어 온다.
+// common-mc는 Java 16+ 문법과 1.19+ API를 써서 1.16.5에선 못 씀 → 이 프로젝트의 GuardLogic116 사용
+sourceSets.main {
+    java.srcDir '../core/src/main/java'
+    resources.srcDir '../core/src/main/resources'
+}
+
+// 1.16.5 사용자는 대부분 Java 8로 실행
+java.toolchain.languageVersion = JavaLanguageVersion.of(8)
+
+minecraft {
+    mappings channel: mapping_channel, version: mapping_version
+    copyIdeResources = true
+
+    runs {
+        configureEach {
+            workingDirectory project.file('run')
+            property 'forge.logging.console.level', 'info'
+            mods {
+                "${mod_id}" {
+                    source sourceSets.main
+                }
+            }
+        }
+        client {}
+    }
+}
+
+mixin {
+    add sourceSets.main, 'notattackentity.refmap.json'
+    config 'notattackentity.mixins.json'
+}
+
+dependencies {
+    minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
+    annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
+}
+
+tasks.named('processResources', ProcessResources).configure {
+    var replaceProperties = [
+            minecraft_version_range: minecraft_version_range,
+            loader_version_range: loader_version_range,
+            mod_id: mod_id, mod_name: mod_name, mod_license: mod_license, mod_version: mod_version,
+            mod_authors: mod_authors, mod_description: mod_description,
+    ]
+    inputs.properties replaceProperties
+
+    filesMatching(['META-INF/mods.toml', 'pack.mcmeta']) {
+        expand replaceProperties
+    }
+}
+
+tasks.named('jar', Jar).configure {
+    finalizedBy 'reobfJar'
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}

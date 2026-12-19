@@ -1,0 +1,51 @@
+plugins {
+    // 26.x: 마크가 난독화 해제되어 이름 변환(remap) 없는 Loom을 씀
+    id 'net.fabricmc.fabric-loom' version "${loom_version}"
+}
+
+// 공통 모드 정보(이름·버전 등)는 ../mod.properties 한 곳에서 관리
+def modProps = new Properties()
+file('../mod.properties').withReader('UTF-8') { modProps.load(it) }
+modProps.each { k, v -> project.ext.set(k, v) }
+
+// jar 이름: notattackentity-1.0.0+26.3-fabric.jar
+version = "${mod_version}+${minecraft_version}-${loader_name}"
+group = mod_group_id
+base.archivesName = mod_id
+
+// 공통 코드·번역은 ../core, ../common-mc 를 그대로 읽어 온다 (복사하지 않음)
+sourceSets.main {
+    java.srcDir '../core/src/main/java'
+    java.srcDir '../common-mc-26/src/main/java'   // 26.x 전용 공유 코드
+    resources.srcDir '../core/src/main/resources'
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${minecraft_version}"
+    implementation "net.fabricmc:fabric-loader:${loader_version}"
+    implementation "net.fabricmc.fabric-api:fabric-api:${fabric_version}"
+}
+
+processResources {
+    var replaceProperties = [
+            mod_id         : mod_id,
+            mod_name       : mod_name,
+            mod_version    : mod_version,
+            mod_authors    : mod_authors,
+            mod_description: mod_description,
+    ]
+    inputs.properties replaceProperties
+    filesMatching('fabric.mod.json') {
+        expand replaceProperties
+    }
+}
+
+// 26.x는 Java 25
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(25)
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 25
+}

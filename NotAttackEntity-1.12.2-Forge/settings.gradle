@@ -1,0 +1,13 @@
+pluginManagement {
+    repositories {
+        // RetroFuturaGradle: 최신 Gradle로 1.12.2 Forge를 빌드하게 해 주는 플러그인
+        maven { url = 'https://nexus.gtnewhorizons.com/repository/public/' }
+        gradlePluginPortal()
+        mavenCentral()
+    }
+}
+
+plugins {
+    // Java 8이 없으면 자동으로 받아 옴
+    id 'org.gradle.toolchains.foojay-resolver-convention' version '0.8.0'
+}

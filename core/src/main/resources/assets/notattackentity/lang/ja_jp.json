@@ -1,0 +1,9 @@
+{
+  "key.categories.notattackentity": "Not Attack Entity",
+  "key.category.notattackentity.main": "Not Attack Entity",
+  "key.notattackentity.toggle": "見ている対象の保護を切り替え",
+  "notattackentity.msg.entity": "%s：この個体だけを保護します。",
+  "notattackentity.msg.type": "%s：同じ種類をすべて保護します。",
+  "notattackentity.msg.none": "%s：保護を解除しました。",
+  "notattackentity.msg.blocked": "保護中です！%sキーで解除できます。"
+}

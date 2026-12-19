@@ -1,0 +1,53 @@
+plugins {
+    id 'fabric-loom' version '1.14.10'
+}
+
+// 공통 모드 정보(이름·버전 등)는 ../mod.properties 한 곳에서 관리
+def modProps = new Properties()
+file('../mod.properties').withReader('UTF-8') { modProps.load(it) }
+modProps.each { k, v -> project.ext.set(k, v) }
+
+// jar 이름: notattackentity-1.0.0+1.21.1-fabric.jar
+version = "${mod_version}+${minecraft_version}-${loader_name}"
+group = mod_group_id
+base.archivesName = mod_id
+
+// 공통 코드·번역은 ../core, ../common-mc 를 그대로 읽어 온다 (복사하지 않음)
+sourceSets.main {
+    java.srcDir '../core/src/main/java'
+    java.srcDir '../common-mc/src/main/java'
+    java.srcDir '../common-mc/compat/v1192/java'   // 1.19.2 이하용 McCompat
+    resources.srcDir '../core/src/main/resources'
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${minecraft_version}"
+    // NeoForge·Forge와 같은 Mojang 이름을 써서 공통 코드가 그대로 컴파일되게 함
+    mappings loom.officialMojangMappings()
+    modImplementation "net.fabricmc:fabric-loader:${loader_version}"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${fabric_version}"
+}
+
+processResources {
+    var replaceProperties = [
+            mod_id         : mod_id,
+            mod_name       : mod_name,
+            mod_version    : mod_version,
+            mod_authors    : mod_authors,
+            mod_description: mod_description,
+    ]
+    inputs.properties replaceProperties
+    filesMatching('fabric.mod.json') {
+        expand replaceProperties
+    }
+}
+
+// 1.20.1은 Java 17
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(17)
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 17
+}

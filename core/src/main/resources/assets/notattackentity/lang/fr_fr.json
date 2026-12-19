@@ -1,0 +1,9 @@
+{
+  "key.categories.notattackentity": "Not Attack Entity",
+  "key.category.notattackentity.main": "Not Attack Entity",
+  "key.notattackentity.toggle": "Basculer la protection de la cible",
+  "notattackentity.msg.entity": "%s : seul celui-ci est protégé.",
+  "notattackentity.msg.type": "%s : tous ceux de ce type sont protégés.",
+  "notattackentity.msg.none": "%s : protection retirée.",
+  "notattackentity.msg.blocked": "Protégé ! Appuie sur %s pour déverrouiller."
+}
